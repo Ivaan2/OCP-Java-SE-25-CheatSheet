@@ -268,7 +268,7 @@ function externalRecord(date,number,stats){
   if(typeof date!=="string"||!/^20[2-9]\d-\d\d-\d\d$/.test(date)||dateHere(new Date(date+"T12:00:00"))!==date||
      !Number.isInteger(number)||number<1||number>9999||!stats||Array.isArray(stats)||!Object.keys(stats).length)throw Error();
   for(const [k,v] of Object.entries(stats)){
-    if(String(topic(k)?.id)!==k||!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||
+    if(!topic(k)||String(topic(k).id)!==k||!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||
        v[0]<0||v[0]>v[1]||v[1]<1||v[1]>100)throw Error();
   }
   return {id:"quiz-"+number,mode:"weekly",date,number,name:"Quiz #"+number,stats,note:"Cuestionario registrado manualmente por tema."};

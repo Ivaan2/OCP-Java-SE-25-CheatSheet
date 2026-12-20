@@ -32,6 +32,7 @@ assert.throws(()=>merge({version:1,attempts:[{mode:'exam',time:1,duration:20,ans
 const item=externalRecord("2026-12-20",21,{4:[2,3]});
 assert.equal(merge({version:1,attempts:[item]}),1);
 assert.equal(merge({version:1,attempts:[item]}),0);
+assert.throws(()=>externalRecord("2026-12-20",22,{undefined:[1,1]}));
 assert.throws(()=>externalRecord("2026-12-20",22,{4:[4,3]}));
 console.log('Datos, banco, selección, puntuación e importación correctos');
 `,run);
