@@ -116,7 +116,7 @@ function sessionRow(r){
 }
 function historyPage(){
   const list=selectSessions(filter).reverse();
-  return pageHead("Historial","Selecciona una sesión para consultar su desglose.",modes(filter,"filter"))+
+  return pageHead("Historial","Selecciona una sesión para consultar su desglose.",`<div class="actions">${modes(filter,"filter")}<button class="btn primary" data-act="register">${icon("plus",16)} Registrar quiz</button></div>`)+
    `<div class="split"><section class="card"><h2>Sesiones (${list.length})</h2>${list.map(sessionRow).join("")||"<p>No hay sesiones en esta modalidad.</p>"}</section>
    <div class="stack"><section class="card prose"><h2>Auditoría del histórico</h2><p>Se han recuperado tres pruebas temáticas y siete cuestionarios semanales. Los quizzes #17 y #18 y otras tandas sin corrección confirmada quedan fuera del cálculo.</p><p>Se excluyó la pregunta anulada del #14 y se aplicó la rectificación del #16. Las sesiones usan la fecha del cuestionario.</p><button class="link" data-act="method">Ver criterios ${icon("arrow",16)}</button></section>
    <section class="card prose"><h2>Mis datos</h2><p>Las prácticas nuevas se guardan en este navegador. Para continuar en otro dispositivo, exporta e importa una copia.</p><button class="btn" data-act="data">Gestionar datos</button></section></div></div>`;
@@ -244,8 +244,52 @@ function results(r){
 function showSession(id){
   const r=all().find(a=>a.id===id);
   if(r.answers)return go("historial/"+id);
-  popup(r.name+" · "+score(r)+"%",`<p>${fmt(r.date,true)} · ${count(r).join("/")} aciertos</p><p>${r.note}</p>${Object.entries(r.stats).map(([k,v])=>`<a href="#temario/${k}" class="sessionRow">${topic(k).name}<b>${v.join("/")}</b>${icon("right")}</a>`).join("")}`);
+  popup(r.name+" · "+score(r)+"%",`<p>${fmt(r.date,true)} · ${count(r).join("/")} aciertos</p><p>${r.note}</p>${r.number?`<button class="link foot" data-act="editQuiz" data-id="${r.id}">Editar registro</button>`:""}${Object.entries(r.stats).map(([k,v])=>`<a href="#temario/${k}" class="sessionRow">${topic(k).name}<b>${v.join("/")}</b>${icon("right")}</a>`).join("")}`);
 }
+function addQuiz(existing){
+  const today=dateHere(new Date());
+  popup(existing?"Editar quiz":"Registrar quiz del chat",`<form id="external" data-existing="${existing?.id||""}">
+    <p>Indica cuántas preguntas acertaste y cuántas se evaluaron por tema. Deja en blanco los temas no tratados. Cuenta cada pregunta una sola vez.</p>
+    <div class="externalMeta"><label>Fecha<input class="field" type="date" name="date" required min="2020-01-01" max="${today}" value="${today}"></label>
+    <label>N.º de quiz<input class="field" type="number" inputmode="numeric" name="number" required min="1" max="9999" placeholder="Ej. 21"></label></div>
+    <div class="pair"><b>Tema</b><b>Aciertos</b><b>Total</b></div>
+    ${topics.map(t=>`<div class="pair"><span>${t.name}</span>${["Aciertos","Total"].map((x,i)=>`<input type="number" name="t${t.id}-${i}" aria-label="${x} de ${t.name}" min="0" max="100" placeholder="0" inputmode="numeric">`).join("")}</div>`).join("")}
+    <p role="alert" id="quizError"></p>
+    <div class="row"><button type="button" class="btn" data-act="close">Cancelar</button><button type="submit" class="btn primary">Guardar quiz</button></div>
+    </form>`);
+  if(existing){
+    const fields=$("#external").elements;
+    fields.date.value=existing.date;
+    fields.number.value=existing.number;
+    for(const [k,v] of Object.entries(existing.stats))v.forEach((n,j)=>fields["t"+k+"-"+j].value=n);
+  }
+}
+function externalRecord(date,number,stats){
+  if(typeof date!=="string"||!/^20[2-9]\d-\d\d-\d\d$/.test(date)||dateHere(new Date(date+"T12:00:00"))!==date||
+     !Number.isInteger(number)||number<1||number>9999||!stats||Array.isArray(stats)||!Object.keys(stats).length)throw Error();
+  for(const [k,v] of Object.entries(stats)){
+    if(String(topic(k)?.id)!==k||!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger)||
+       v[0]<0||v[0]>v[1]||v[1]<1||v[1]>100)throw Error();
+  }
+  return {id:"quiz-"+number,mode:"weekly",date,number,name:"Quiz #"+number,stats,note:"Cuestionario registrado manualmente por tema."};
+}
+dialog.addEventListener("submit",e=>{
+  e.preventDefault();
+  const data=new FormData(e.target),stats={},number=Number(data.get("number"));
+  const error=$("#quizError");
+  const old=e.target.dataset.existing;
+  if(all().some(r=>r.id!==old&&r.name==="Quiz #"+number)){error.textContent="Ese número de quiz ya existe en el historial.";return}
+  for(const t of topics){
+    const a=Number(data.get("t"+t.id+"-0")),b=Number(data.get("t"+t.id+"-1"));
+    if(a>b){error.textContent=t.name+" · Hay más aciertos que preguntas.";return}
+    if(b)stats[t.id]=[a,b];
+  }
+  if(!Object.keys(stats).length){error.textContent="Incluye al menos una pregunta evaluada.";return}
+  const entry=externalRecord(data.get("date"),number,stats);
+  attempts=attempts.filter(a=>a.id!==old);attempts.push(entry);store("attempts",attempts);
+  filter=scope="all";render();showSession(entry.id);
+});
+
 function download(){
   const json=JSON.stringify({version:1,attempts},null,2);
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));
@@ -253,13 +297,20 @@ function download(){
 }
 function merge(data){
   if(data.version!==1||!Array.isArray(data.attempts))throw Error();
-  const next=new Map(attempts.map(a=>[a.time,a]));
-  for(const {mode,time,duration,answers} of data.attempts){
+  const next=new Map(attempts.map(a=>[a.id,a]));
+  for(const item of data.attempts){
+    const {mode,time,duration,answers}=item;
+    if(mode==="weekly"){
+      const entry=externalRecord(item.date,item.number,item.stats);
+      if(!archive.some(r=>r.name===entry.name)&&!next.has(entry.id))next.set(entry.id,entry);
+      continue;
+    }
     if(!["exam","learn"].includes(mode)||!Number.isSafeInteger(time)||time<=0||time>8640000000000000||!Number.isSafeInteger(duration)||duration<0||!answers||!Object.keys(answers).length)throw Error();
     for(const [k,v] of Object.entries(answers)){
       if(!question(k)||typeof v!=="string"||!/^A?B?C?D?$/.test(v))throw Error();
     }
-    if(!next.has(time))next.set(time,record(mode,time,duration,answers));
+    const entry=record(mode,time,duration,answers);
+    if(!next.has(entry.id))next.set(entry.id,entry);
   }
   const added=next.size-attempts.length;attempts=[...next.values()];store("attempts",attempts);return added;
 }
@@ -281,7 +332,7 @@ function render(top=true){
     }
     app.innerHTML=session?quiz():setup();
   }else if(page==="historial"){
-    const r=attempts.find(a=>a.id===id);
+    const r=attempts.find(a=>a.id===id&&a.answers);
     app.innerHTML=r?results(r):historyPage();
   }else if(page==="temario")app.innerHTML=syllabus(topic(id)?.id,sub);
   else app.innerHTML=dashboard();
@@ -305,7 +356,9 @@ document.addEventListener("click",e=>{
   if(act==="theme"){dark=!dark;store("dark",dark);header(location.hash.slice(1).split("/")[0]||"resumen");return}
   if(act==="close")return dialog.close();
   if(act==="method")return popup("Criterios del panel",`<p>El acierto global divide todos los aciertos entre las preguntas válidas. Cada pregunta cuenta una vez en su tema principal. El cambio en puntos porcentuales (pp) compara las dos últimas sesiones del filtro.</p><p>Con menos de tres preguntas se indica muestra insuficiente. Desde tres, se clasifica el porcentaje redondeado en fortaleza (70 % o más), en progreso (50–69 %) y reforzar (menos de 50 %).</p><p>El repaso prioriza el número de fallos multiplicado por el porcentaje de error. Son criterios de estudio propios. El histórico incluye pruebas de dificultad variable y no predice la nota oficial.</p>`);
-  if(act==="data")return popup("Datos y copias",`<p>El histórico inicial contiene cifras agregadas de diez sesiones. Tus ${attempts.length} prácticas locales se guardan en este navegador.</p><p>La copia incluye solo tus prácticas finalizadas. Importar combina los resultados sin duplicar intentos. No hay sincronización automática ni conexión al chat.</p><div class="actions"><button class="btn" data-act="import">Importar JSON</button><button class="btn primary" data-act="export">Exportar JSON</button></div>`);
+  if(act==="data")return popup("Datos y copias",`<p>El histórico inicial contiene cifras agregadas de diez sesiones. Tus ${attempts.length} sesiones locales se guardan en este navegador.</p><p>La copia incluye tus prácticas finalizadas y los quizzes que registres. Importar combina los resultados sin duplicar intentos. No hay sincronización automática ni conexión al chat.</p><div class="actions"><button class="btn" data-act="import">Importar JSON</button><button class="btn primary" data-act="export">Exportar JSON</button></div>`);
+  if(act==="register")return addQuiz();
+  if(act==="editQuiz")return addQuiz(attempts.find(a=>a.id===id));
   if(act==="export")return download();
   if(act==="import")return $("#file").click();
   if(act==="details")return showSession(id);

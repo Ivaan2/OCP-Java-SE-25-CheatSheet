@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const run = vm.createContext({console,assert,location:{hash:''},innerWidth:1280,matchMedia:()=>({addEventListener(){}}),
-  document:{querySelector:()=>({focus(){},close(){}}),addEventListener(){},documentElement:{classList:{toggle(){}}}},
+  document:{querySelector:()=>({focus(){},close(){},addEventListener(){}}),addEventListener(){},documentElement:{classList:{toggle(){}}}},
   localStorage:{getItem(){},setItem(){}},window:{addEventListener(){},scrollTo(){}},setInterval(){}});
 for(const f of ['content','history','icons','app'])vm.runInContext(fs.readFileSync(f+'.js','utf8'),run);
 vm.runInContext(`
@@ -29,5 +29,9 @@ for (const mode of ['learn','exam']) {
 assert.equal(missed().length,2);
 assert.equal(merge({version:1,attempts}),0);
 assert.throws(()=>merge({version:1,attempts:[{mode:'exam',time:1,duration:20,answers:{bad:'A'}}]}));
+const item=externalRecord("2026-12-20",21,{4:[2,3]});
+assert.equal(merge({version:1,attempts:[item]}),1);
+assert.equal(merge({version:1,attempts:[item]}),0);
+assert.throws(()=>externalRecord("2026-12-20",22,{4:[4,3]}));
 console.log('Datos, banco, selección, puntuación e importación correctos');
 `,run);

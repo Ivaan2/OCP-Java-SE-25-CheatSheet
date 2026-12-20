@@ -217,3 +217,10 @@ main:focus-visible{outline:none}
 .guide p{margin:4px 0;font-size:14px}
 .topicChart .chart{margin:18px 0}
 details .flashOptions{font-size:13px;color:var(--sub)}
+.externalMeta,.pair{display:grid;align-items:center;gap:8px;grid-template-columns:1fr 64px 64px;font-size:12px;padding:4px 0}
+.externalMeta{grid-template-columns:1.4fr 1fr;margin:10px 0 6px}
+.externalMeta label{min-width:0}
+.pair b:not(:first-child){text-align:center}
+.pair input{min-width:0;height:35px;border-radius:8px;text-align:center;border:1px solid var(--border);background:var(--bg);color:var(--ink);font:inherit}
+#quizError{color:#cf4f4f;margin:6px 0}
+@media(max-width:400px){.pair{grid-template-columns:1fr 56px 50px;font-size:11px}.externalMeta input{padding:0 4px}}

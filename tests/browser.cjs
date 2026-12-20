@@ -24,6 +24,9 @@ async function test(browser,width){
   await page.selectOption('#period','5');
   assert.equal(await page.locator('[data-tip]').count(),5);
   await click('[data-tip] circle:last-of-type');await act('close');
+  await click('.topicRow');
+  await page.waitForSelector('.guide');await checkWidth();
+  await click('nav a[href="#resumen"]');
   await click('.feature a');
   await act('reveal');await checkWidth();
   await act('nextCard');
@@ -43,6 +46,15 @@ async function test(browser,width){
   await page.locator('#file').setInputFiles(file);
   await page.waitForSelector('dialog',{state:'hidden'});
   await click('nav a[href="#historial"]');
+  await act('register');
+  await page.fill('input[name=number]','1234');
+  await page.fill('input[name=t4-0]','2');
+  await page.fill('input[name=t4-1]','3');
+  await click('#external button[type=submit]');
+  await page.waitForSelector('dialog [data-act="editQuiz"]');
+  await act('editQuiz');
+  assert.equal(await page.inputValue('input[name=t4-1]'),'3');
+  await act('close');
   await page.selectOption('#filter','learn');
   assert.equal(await page.locator('.sessionRow').count(),1);
   await click('nav a[href="#practica"]');
