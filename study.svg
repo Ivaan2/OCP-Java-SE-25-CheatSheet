@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 300" fill="none">
+<defs>
+ <linearGradient id="spine"><stop stop-color="#aaa0ff"/><stop offset=".14" stop-color="#8064ee"/><stop offset=".95" stop-color="#4f2dc7"/><stop offset="1" stop-color="#6747dc"/></linearGradient>
+ <linearGradient id="top" x1="0" x2=".95" y1="0" y2=".6"><stop stop-color="#ac9bff"/><stop offset="1" stop-color="#7751ef"/></linearGradient>
+ <linearGradient id="paper"><stop stop-color="#c1b6ff"/><stop offset=".2" stop-color="#eeebff"/><stop offset="1" stop-color="white"/></linearGradient>
+ <linearGradient id="mug" x1="0" y1=".4" x2=".96" y2=".55"><stop stop-color="#b6a4ff"/><stop offset=".13" stop-color="#e4dcff"/><stop offset=".45" stop-color="white"/><stop offset=".86" stop-color="#f8f6ff"/><stop offset="1" stop-color="#d6ceff"/></linearGradient>
+ <radialGradient id="coffee"><stop stop-color="#432345"/><stop offset=".8" stop-color="#69384d"/><stop offset="1" stop-color="#b66a55"/></radialGradient>
+ <filter id="blur" width="160%" height="200%" x="-30%" y="-50%"><feGaussianBlur stdDeviation="7"/></filter>
+ <path id="spark" d="M0 -12Q1 -1 10 0Q1 1 0 12Q-1 1 -10 0Q-1 -1 0 -12" fill="#9071f6"/>
+ <g id="book">
+  <path d="M14 52 128 9 246 58 246 86 135 137Q129 139 121 136L13 89C-1 83 0 58 14 52" fill="url(#spine)"/>
+  <path d="M129 109 246 57q-7 12 0 25l-113 51q-10-10-4-24" fill="url(#paper)"/>
+  <path d="M135 115 236 70m-99 54 105-47" stroke="#afa2ec" stroke-opacity=".5"/>
+  <path d="M12 53 114 8q9-4 17 0l114 47q6 3 0 6L134 111q-5 2-10 0L13 63q-11-5-1-10" fill="url(#top)"/>
+  <path d="M8 61 125 112q5 2 11-1l109-49" stroke="#c1b6ff" stroke-width="1.6"/>
+  <path d="M17 66q-8 9-4 20m8-18q-8 9-4 20M111 107q-8 9-4 20" stroke="#c7baff" stroke-width="2.7"/>
+ </g>
+</defs>
+<ellipse cx="145" cy="248" rx="112" ry="25" fill="#7355cc" opacity=".24" filter="url(#blur)"/>
+<use href="#spark" transform="translate(49 110) scale(1.1)"/><use href="#spark" transform="translate(218 68) scale(.8)"/>
+<use href="#spark" transform="translate(78 47) scale(.56)"/><use href="#spark" transform="translate(257 110) scale(.45)"/>
+<circle cx="29" cy="140" r="3" fill="#baaaff"/><circle cx="189" cy="34" r="3.7" fill="#b9a2ff"/>
+<g transform="translate(15 138)"><use href="#book"/><path d="M160 112l19-9 13 9v32l-10-4-10 12v-32z" fill="#ff9152"/></g>
+<g transform="translate(3 104) rotate(-5 120 60)"><use href="#book"/>
+ <path d="M12 53 114 8q9-4 17 0l114 47q6 3 0 6L134 111q-5 2-10 0L13 63q-11-5-1-10Z" fill="#aa91ff"/>
+ <path d="m31 62 91-40 100 39-89 40z" stroke="#e1d8ff" stroke-width="1.5"/>
+ <path d="M179 103l18-8 12 6v27l-10-4-9 12v-27z" fill="#6a43ec"/>
+</g>
+<ellipse cx="139" cy="162" rx="65" ry="16" fill="#4923b2" opacity=".5" filter="url(#blur)"/>
+<path d="M183 108c52-32 48 32-1 33" stroke="#a795ed" stroke-width="14"/>
+<path d="M184 105c52-31 45 30-1 33" stroke="url(#mug)" stroke-width="11"/>
+<path d="M85 88q0 70 21 77c18 9 48 10 66-1q19-9 20-76" fill="url(#mug)"/>
+<ellipse cx="138.5" cy="88" rx="53.5" ry="19" fill="white"/>
+<ellipse cx="138.5" cy="88" rx="47" ry="14.8" fill="#ccc0fc"/>
+<ellipse cx="138.5" cy="91" rx="44" ry="11.6" fill="url(#coffee)"/>
+<path d="M105 91q12-8 44-6" stroke="#f6ad82" stroke-width="2" stroke-linecap="round"/>
+<g stroke="#6b47db" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"><path d="m118 125-9 6 9 10m24-14 9 7-9 8m-8-21-9 26"/></g>
+<path d="M140 80c-28-28 44-39 6-73 21 33-49 39-6 73M154 76c-8-15 28-23 13-38 2 14-35 22-13 38" fill="#9c7af1" opacity=".85"/>
+</svg>
