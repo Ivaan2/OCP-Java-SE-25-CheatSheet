@@ -210,3 +210,6 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:18px 20
 .flashOptions li{padding:5px 0 5px 4px}
 .flashOptions li::marker{font-weight:bold;color:var(--accent)}
 @media(max-width:619px){.kpi small{display:block}.pagehead .actions>.select{min-width:0}.kpi>div+div{align-items:center}}
+main:focus-visible{outline:none}
+@media(max-width:840px){html{scroll-padding-bottom:84px}}
+@media(max-width:619px){.feedback{scroll-margin-bottom:12px}.numbers button{min-width:36px}.actions .select select{padding-right:23px}}
