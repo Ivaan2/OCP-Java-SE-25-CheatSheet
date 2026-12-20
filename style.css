@@ -213,3 +213,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;padding:18px 20
 main:focus-visible{outline:none}
 @media(max-width:840px){html{scroll-padding-bottom:84px}}
 @media(max-width:619px){.feedback{scroll-margin-bottom:12px}.numbers button{min-width:36px}.actions .select select{padding-right:23px}}
+.guide>div{margin-top:15px}
+.guide p{margin:4px 0;font-size:14px}
+.topicChart .chart{margin:18px 0}
+details .flashOptions{font-size:13px;color:var(--sub)}

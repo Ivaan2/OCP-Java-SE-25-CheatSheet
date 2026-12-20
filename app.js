@@ -47,8 +47,8 @@ function header(page){
   $("nav").innerHTML=[["resumen","home","Resumen"],["temario","book","Temario"],["practica","learn","Práctica"],["historial","clock","Historial"]].map(([id,s,label])=>`<a href="#${id}" ${page===id?'aria-current="page"':""}>${icon(s)}${label}</a>`).join("");
   $(".tools").innerHTML=`<button class="plain" data-act="theme" title="Cambiar tema" aria-label="Cambiar tema">${icon(dark?"sun":"moon",21)}</button><i></i><button class="avatar" data-act="data" aria-label="Datos y preferencias" title="Datos y preferencias">IM</button>`;
 }
-function chart(rows){
-  const small=innerWidth<620, w=small?320:680, h=small?186:182;
+function chart(rows,compact=false){
+  const small=compact||innerWidth<620, w=small?320:680, h=small?186:182;
   const left=small?39:46, right=w-(small?14:25);
   const x=i=>rows.length===1?(left+right)/2:left+(right-left)*i/(rows.length-1);
   const y=p=>12+(100-p)*(h-23)/100;
@@ -70,7 +70,7 @@ function chart(rows){
     ${last?`<circle cx="${x(i)}" cy="${p[i][1]}" r="10" fill="var(--line)" opacity=".16"/>`:""}
     <circle cx="${x(i)}" cy="${p[i][1]}" r="4.3" stroke="var(--line)" stroke-width="2.6" fill="${last?'var(--line)':'var(--card)'}"/>
     <circle cx="${x(i)}" cy="${p[i][1]}" r="13" fill="transparent"/>
-    ${!small||rows.length<6||last||(i%3===0&&rows.length-i>1)?`<text x="${x(i)}" y="${h+16}" text-anchor="${last&&small?'end':'middle'}">${fmt(r.date)}</text>`:""}</g>`;
+    ${last||(i%Math.ceil(rows.length/(small?5:10))===0 && rows.length-i>Math.ceil(rows.length/(small?5:10)))?`<text x="${x(i)}" y="${h+16}" text-anchor="${last&&small?'end':'middle'}">${fmt(r.date)}</text>`:""}</g>`;
   }).join("")}</svg><output></output></div>`;
 }
 function table(rows,full=false){
@@ -132,20 +132,24 @@ function syllabus(id,sub){
     return intro+`<div class="narrow"><section class="card question">
     <div class="row"><span class="eyebrow">${t.name}</span>${flash+1} / ${qs.length}</div><h1>${q.title}</h1>
     <p>${esc(q.prompt)}</p>${code(q)}
-    <ol type="A" class="flashOptions">${q.options.map(o=>`<li>${esc(o)}</li>`).join("")}</ol>
+    ${optionList(q)}
     ${revealed?`<div class="feedback teal"><b>${explainKey(q)}</b><p>${esc(q.why)}</p></div>`:`<button class="btn" data-act="reveal">Mostrar solución</button>`}
     <div class="row bottom"><button class="btn" data-act="prevCard" ${!flash?"disabled":""}>Anterior</button>
     ${flash===qs.length-1?link("Practicar tema","practica/"+t.id,"btn primary"):'<button class="btn primary" data-act="nextCard">Siguiente ficha</button>'}</div>
     </section></div>`;
   }
   return intro+pageHead(t.name,t.scope,link("Practicar tema","practica/"+id,"btn primary"))+`<div class="split">
+    <div class="stack"><section class="card guide"><h2>Guía rápida</h2>
+    ${guides[id].map(([label,txt])=>`<div><b>${esc(label)}</b><p>${esc(txt)}</p></div>`).join("")}</section>
     <section class="card prose"><div class="row"><h2>Fichas de repaso</h2>${link("Repasar","temario/"+id+"/fichas")}</div>
-    ${qs.map(q=>`<details><summary>${q.title}</summary>${code(q)}<p>${esc(q.why)}</p></details>`).join("")}
-    <a class="link foot" target="_blank" rel="noopener" href="${t.link}">Documentación de Java 25 ↗</a></section>
-    <section class="card"><h2>${t.b?t.a+" / "+t.b+" aciertos · "+t.value+"%":"Sin evaluar"}</h2><p>${t.b?"Resultados por sesión en este tema.":"Practica este tema para obtener tu primera medición."}</p>
+    ${qs.map(q=>`<details><summary>${q.title}</summary><p>${esc(q.prompt)}</p>${code(q)}${optionList(q)}<b>Correcta · ${q.key}</b><p>${esc(q.why)}</p></details>`).join("")}
+    <a class="link foot" target="_blank" rel="noopener" href="${t.link}">Documentación de Java 25 ↗</a></section></div>
+    <section class="card topicChart"><h2>${t.b?t.a+" / "+t.b+" aciertos · "+t.value+"%":"Sin evaluar"}</h2><p>${t.b?"Resultados por sesión en este tema.":"Practica este tema para obtener tu primera medición."}</p>
+    ${t.rows.length>1?chart(t.rows.slice(-8).map(r=>({...r,stats:{[id]:r.stats[id]}})),true):""}
     ${t.rows.slice().reverse().map(r=>`<button class="sessionRow" data-act="details" data-id="${r.id}"><span>${r.name}<small>${fmt(r.date,true)}</small></span><b>${r.stats[id].join("/")}</b>${icon("right",16)}</button>`).join("")}</section></div>`;
 }
 const code=q=>`<pre><code>${esc(q.code)}</code></pre>`;
+const optionList=q=>`<ol type="A" class="flashOptions">${q.options.map(o=>`<li>${esc(o)}</li>`).join("")}</ol>`;
 const explainKey=q=>[...q.key].map(k=>k+". "+esc(q.options[letters.indexOf(k)])).join(" · ");
 
 
@@ -175,6 +179,10 @@ function start(repeat){
     const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
   }
   pool.sort((a,b)=>(lastSeen.get(a)??-1)-(lastSeen.get(b)??-1));
+  // Reparte los bloques antes de repetir uno en una ronda mixta.
+  const seen={};
+  const turn=Object.fromEntries(pool.map(id=>[id,seen[question(id).topic]=(seen[question(id).topic]||0)+1]));
+  pool.sort((a,b)=>turn[a]-turn[b]);
   const ids=repeat?missed():pool.slice(0,size);
   if(!ids.length)return;
   session={ids,mode:repeat?"learn":setupMode,start:Date.now(),answers:{},checked:{},flags:{},i:0};
@@ -230,7 +238,7 @@ function results(r){
     pageHead(`${count(r).join("/")} aciertos · ${score(r)}%`,`${r.name} · ${fmt(r.date,true)} · ${clock(r.duration)}`,practiceButton())+
     `<div class="split"><section class="card prose"><h2>Corrección por pregunta</h2>
     ${entries.map(([id,x])=>{const q=question(id),ok=q.key===x;
-      return `<details><summary class="${ok?"teal":"red"}">${ok?"✓":"×"} ${q.title} · ${x||"En blanco"}</summary><p>${esc(q.prompt)}</p>${code(q)}<b>${explainKey(q)}</b><p>${esc(q.why)}</p></details>`;
+      return `<details><summary class="${ok?"teal":"red"}">${ok?"✓":"×"} ${q.title} · ${x||"En blanco"}</summary><p>${esc(q.prompt)}</p>${code(q)}${optionList(q)}<b>Correcta · ${q.key}</b><p>${esc(q.why)}</p></details>`;
     }).join("")}</section><section class="card prose"><h2>${misses.length?"Fichas para reforzar":"Todo correcto"}</h2>${misses.map(([id])=>`<h3>${question(id).title}</h3><p>${esc(question(id).why)}</p>`).join("")||"<p>Prueba una nueva combinación de temas.</p>"}${link("Ir a práctica","practica")}</section></div>`;
 }
 function showSession(id){

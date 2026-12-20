@@ -58,3 +58,57 @@ const bank=[
 ["10c","ResourceBundle","Solo existen Text.properties y Text_es.properties. ¿Cuál se elige para es-MX?","var b = ResourceBundle.getBundle(\n  \"Text\", Locale.forLanguageTag(\"es-MX\"));",["Text_es.properties","Text.properties","Se lanza MissingResourceException","Se combinan al azar"],"A","Al faltar la variante regional se prueba el idioma. El recurso base puede aportar claves que falten en el específico."],
 ["10d","Patrones de fecha","¿Qué se imprime?","var d = LocalDate.of(2026, 3, 2);\nvar f = DateTimeFormatter.ofPattern(\"dd/MM/uuuu\", Locale.ROOT);\nSystem.out.print(d.format(f));",["03/02/2026","02/03/2026","02/00/2026","Se lanza una excepción"],"B","dd representa el día del mes, MM el mes y uuuu el año proléptico. mm representa minutos y no está disponible en LocalDate."]
 ].map(([id,title,prompt,code,options,key,why])=>({id,topic:parseInt(id),title,prompt,code,options,key,why}));
+
+// Guía rápida para consultar antes de abrir las preguntas.
+const guides = {
+  1: [
+    ["Operadores", "Evalúa los operandos de izquierda a derecha. En x++ se usa el valor anterior. En ++x se usa el nuevo. El resto de una división entera mantiene el signo del dividendo si no es cero."],
+    ["Texto", "String es inmutable. StringBuilder cambia el mismo objeto al llamar a append. Para comparar contenido de dos constructores de texto, usa compareTo o conviértelos a String."],
+    ["Fechas", "Period expresa años, meses y días. Duration mide segundos y nanosegundos. Para un cambio horario, distingue el mismo instante de la misma hora local."]
+  ],
+  2: [
+    ["Patrones", "Comprueba qué caminos de ejecución garantizan que el patrón coincidió. En x instanceof String s && s.isEmpty(), la parte derecha puede usar s."],
+    ["Selección", "En un switch con patrones, coloca primero los casos específicos y luego los generales. Comprueba por separado la exhaustividad y el caso null."],
+    ["Bucles", "Un break etiquetado sale de la sentencia etiquetada. Un continue etiquetado salta a la siguiente iteración del bucle indicado."]
+  ],
+  3: [
+    ["Tipos", "La sobrecarga se resuelve en compilación según los tipos estáticos. Si el método de instancia se sobrescribe, la implementación se selecciona según el objeto real."],
+    ["Records", "Los campos de los componentes son finales. Una referencia final puede apuntar a una colección mutable. Si necesitas una copia defensiva, créala en el constructor."],
+    ["Herencia", "Revisa las subclases permitidas de una jerarquía sellada y descarta aquellas incompatibles con el argumento genérico del selector."]
+  ],
+  4: [
+    ["1 · Construcción", "Los recursos se inicializan de izquierda a derecha. Si falla un constructor, se omite el cuerpo y se cierran los recursos que ya se habían creado."],
+    ["2 · Cierre", "Java llama a close() en orden inverso incluso si otro cierre falla. La primera excepción de inicialización, cuerpo o cierre que se propaga es la principal."],
+    ["3 · Inspección", "Los fallos de cierre posteriores se consultan en getSuppressed(). getCause() describe el encadenamiento causal. Son mecanismos independientes."]
+  ],
+  5: [
+    ["Producer extends", "De List<? extends Vehicle> puedes leer un Vehicle. El tipo real podría ser List<Car>. No puedes añadir un Vehicle arbitrario."],
+    ["Consumer super", "En List<? super Car> puedes insertar Car y SportsCar. La lista podría ser List<Object>, por lo que leer solo garantiza Object. El comodín limita el tipo de la lista."],
+    ["Mutabilidad", "Identifica si recibes una copia, una vista o el objeto original. List.copyOf impide cambios estructurales y conserva referencias a los elementos."]
+  ],
+  6: [
+    ["Evaluación", "Identifica la fuente, las operaciones intermedias y la terminal. sorted suele necesitar toda la entrada. Un limit posterior no evita ese trabajo."],
+    ["Reducción", "En reduce(identity, accumulator, combiner) el acumulador combina U y T. El combinador combina dos U. Comprueba identidad, asociatividad y compatibilidad."],
+    ["Colectores", "groupingBy agrupa por clave. partitioningBy divide por predicado. En toMap, decide cómo resolver claves duplicadas antes de elegir la sobrecarga."]
+  ],
+  7: [
+    ["JPMS", "requires establece qué módulos se leen. exports expone los tipos públicos de un paquete y opens permite acceso reflectivo profundo."],
+    ["Servicios", "El módulo consumidor declara uses. El proveedor declara provides con with. ServiceLoader descubre implementaciones sin acoplarse a su clase concreta."],
+    ["Ejecución", "Distingue classpath y module path. jar empaqueta, jdeps inspecciona dependencias y jlink genera imágenes de ejecución modulares."]
+  ],
+  8: [
+    ["Futuros", "whenComplete observa. handle transforma un resultado normal o excepcional. exceptionally proporciona una alternativa si hubo un fallo."],
+    ["Coordinación", "CountDownLatch permite esperar hasta que el contador llega a cero. ReentrantLock exige un unlock por cada adquisición realizada con éxito."],
+    ["Atomicidad", "volatile aporta visibilidad, pero i++ sigue siendo una operación compuesta. Usa una actualización atómica cuando varios hilos comparten un contador."]
+  ],
+  9: [
+    ["Rutas", "resolve combina una base y otra ruta. relativize calcula cómo llegar a un destino. normalize simplifica segmentos sin acceder al disco."],
+    ["Archivos", "toRealPath consulta el sistema de archivos. Trata los flujos devueltos por Files.lines, Files.list y Files.walk como recursos que debes cerrar."],
+    ["Serialización", "En el mecanismo por defecto se guarda el estado de instancia no transitorio. Los campos estáticos pertenecen a la clase."]
+  ],
+  10: [
+    ["Configuración regional", "Indica Locale de forma explícita al formatear para que el resultado no dependa de la máquina."],
+    ["Recursos", "Elige la variante más específica disponible. Si falta una clave en el recurso seleccionado, se busca en sus padres."],
+    ["Formatos", "Distingue meses y minutos en los patrones. Un formato de porcentaje interpreta 0,25 como un cuarto del total."]
+  ]
+};
