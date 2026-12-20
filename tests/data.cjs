@@ -23,7 +23,7 @@ for (const mode of ['learn','exam']) {
   assert.equal(new Set(session.ids).size,10);
   session.ids.forEach(id=>session.answers[id]=question(id).key);
   session.answers[session.ids[0]]='';
-  finish(false);if(mode==='learn')attempts[0].time-=1000;
+  finish(false);if(mode==='learn'){attempts[0].time-=1000;attempts[0].id='local-'+attempts[0].time;}
   assert.equal(score(attempts.at(-1)),90);
 }
 assert.equal(missed().length,2);
