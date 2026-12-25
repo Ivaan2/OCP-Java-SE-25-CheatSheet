@@ -13,7 +13,7 @@ Aplicación estática en español para estudiar Java SE 25 en móvil y portátil
 
 ## Qué miden los datos
 
-La base de diciembre de 2026 contiene tres diagnósticos (17/29) y siete quizzes (32/69). La suma es 49/98, un 50 %. Se asignó un solo tema principal a cada pregunta para evitar contar dos veces los ejercicios mixtos. La clasificación es editorial. Las pruebas tienen exigencias distintas y no permiten predecir la nota de la certificación.
+El histórico recuperado hasta el 25 de diciembre de 2026 contiene tres diagnósticos (17/29) y ocho quizzes (40/79). La suma es 57/108, un 52,8 % (53 % redondeado). El Quiz #15 se ha rectificado a 7/10 y el Quiz #21 se registra con calificación ajustada de 7/10, frente a 5/10 estrictos. Para el Quiz #21, Q8 y Q9 se aceptaron por errores en el número de opciones correctas indicado por el enunciado. En la tabla y los gráficos se utiliza el resultado ajustado, sin confundirlo con el estricto. Se asignó un solo tema principal a cada pregunta para evitar contar dos veces los ejercicios mixtos. La clasificación es editorial. Las pruebas tienen exigencias distintas y no permiten predecir la nota de la certificación.
 
 | Prueba | Fecha de 2026 | Resultado | Observación |
 | --- | --- | --- | --- |
@@ -23,10 +23,11 @@ La base de diciembre de 2026 contiene tres diagnósticos (17/29) y siete quizzes
 | #12 | 23 oct | 3/10 | Selección múltiple |
 | #13 | 30 oct | 5/10 | Selección múltiple |
 | #14 | 6 nov | 4/9 | Q4 anulada |
-| #15 | 13 nov | 6/10 | Selección múltiple |
+| #15 | 13 nov | 7/10 | Q3 de Streams rectificada |
 | #16 | 20 nov | 8/10 | Q3 rectificada |
 | #19 | 11 dic | 2/10 | Selección múltiple |
 | #20 | 18 dic | 4/10 | Selección múltiple |
+| #21 | 25 dic | 7/10 | Resultado ajustado; 5/10 estricto, Q8 y Q9 aceptadas |
 
 Quedan fuera las tandas sin corrección confirmada, incluidas #17 y #18. Una sesión ausente no equivale a cero. Las gráficas muestran porcentajes redondeados. El acierto global se calcula sobre preguntas válidas. Las respuestas parciales y en blanco cuentan como fallos. Las fichas no cambian la puntuación.
 

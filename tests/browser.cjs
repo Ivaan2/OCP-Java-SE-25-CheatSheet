@@ -18,9 +18,9 @@ async function test(browser,width){
   await page.evaluate(()=>document.fonts.ready);
   await checkWidth();
   assert.equal(await page.locator('.topicRow').count(),10);
-  assert.equal(await page.locator('.kpi strong').first().textContent(),'50%');
+  assert.equal(await page.locator('.kpi strong').first().textContent(),'53%');
   await page.selectOption('#scope','weekly');
-  assert.equal(await page.locator('[data-tip]').count(),7);
+  assert.equal(await page.locator('[data-tip]').count(),8);
   await page.selectOption('#period','5');
   assert.equal(await page.locator('[data-tip]').count(),5);
   await click('[data-tip] circle:last-of-type');await act('close');
